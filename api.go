@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"time"
 )
 
@@ -19,11 +18,7 @@ var (
 func lireJSON(adresse string, v any) error {
 	req, err := http.NewRequest(http.MethodGet, adresse, nil)
 	if err != nil {
-		return err
-	}
-	// si l'api demande un token en particulier pour l'autorisatisation
-	if cle := os.Getenv("API_KEY"); cle != "" {
-		req.Header.Set("Authorization", "Bearer "+cle)
+		return fmt.Errorf("adresse invalide : %w", err)
 	}
 
 	resp, err := client.Do(req)

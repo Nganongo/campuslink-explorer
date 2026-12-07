@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusLink · Météo et Vélib'</title>
+  <!-- Go : sers le dossier static/ avec http.FileServer sur la route /static/ -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===================== EN-TÊTE ===================== -->
+  <header class="entete">
+    <div class="conteneur entete__contenu">
+      <a class="logo" href="/">
+        <span class="logo__pastille" aria-hidden="true">CL</span>
+        <span>Campus<strong>Link</strong></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a class="nav__lien nav__lien--actif" href="/">Accueil</a>
+        <a class="nav__lien" href="/meteo">Météo</a>
+        <a class="nav__lien" href="/stations">Stations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteneur">
+
+    <!-- ===================== INTRO ===================== -->
+    <section class="intro">
+      <h1>Bouger depuis le campus</h1>
+      <p class="intro__texte">
+        La météo actuelle et les stations Vélib' autour du campus de Nanterre, en temps réel.
+      </p>
+      <!-- Go : heure de la dernière mise à jour -->
+      <p class="intro__maj">Mis à jour à <time>10:00</time></p>
+    </section>
+
+    <!-- ===================== MESSAGE D'ERREUR ===================== -->
+    <!-- Go : n'afficher ce bloc que s'il y a une erreur, par exemple {{if .Erreur}} ... {{end}} -->
+    <div class="alerte" role="alert">
+      <strong>Données indisponibles.</strong>
+      <span>L'API Vélib' ne répond pas pour le moment. Réessayez dans quelques minutes.</span>
+    </div>
+
+    <div class="grille">
+
+      <!-- ===================== CARTE MÉTÉO ===================== -->
+      <section class="carte meteo" aria-labelledby="titre-meteo">
+        <h2 id="titre-meteo" class="carte__titre">Météo du campus</h2>
+
+        <div class="meteo__principal">
+          <!-- Go : température actuelle -->
+          <p class="meteo__temperature">8.4<span class="meteo__unite">°C</span></p>
+          <p class="meteo__lieu">Nanterre · 48.89, 2.20</p>
+        </div>
+
+        <dl class="meteo__details">
+          <div class="meteo__detail">
+            <dt>Vent</dt>
+            <!-- Go : vitesse du vent -->
+            <dd>12.6 km/h</dd>
+          </div>
+          <div class="meteo__detail">
+            <dt>Relevé</dt>
+            <!-- Go : current.time -->
+            <dd>2026-11-16T10:00</dd>
+          </div>
+        </dl>
+
+        <!-- Go : un conseil selon la météo (par exemple vent > 30 km/h) -->
+        <p class="meteo__conseil">Temps correct pour circuler à vélo.</p>
+      </section>
+
+      <!-- ===================== FILTRES ===================== -->
+      <!-- Formulaire GET : le navigateur envoie /stations?min=3&rayon=1000
+           Go : lis les valeurs avec r.URL.Query().Get("min") -->
+      <section class="carte filtres" aria-labelledby="titre-filtres">
+        <h2 id="titre-filtres" class="carte__titre">Filtrer les stations</h2>
+        <form class="filtres__form" action="/stations" method="get">
+          <label class="champ">
+            <span class="champ__label">Vélos disponibles, au minimum</span>
+            <input class="champ__input" type="number" name="min" min="0" max="60" value="0">
+          </label>
+
+          <label class="champ">
+            <span class="champ__label">Distance du campus</span>
+            <select class="champ__input" name="rayon">
+              <option value="500">500 m</option>
+              <option value="1000" selected>1 km</option>
+              <option value="2000">2 km</option>
+            </select>
+          </label>
+
+          <label class="case">
+            <input type="checkbox" name="electrique" value="1">
+            <span>Seulement avec vélos électriques</span>
+          </label>
+
+          <button class="bouton" type="submit">Appliquer</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- ===================== LISTE DES STATIONS ===================== -->
+    <section class="stations" aria-labelledby="titre-stations">
+      <div class="stations__entete">
+        <h2 id="titre-stations">Stations proches</h2>
+        <!-- Go : nombre de stations trouvées -->
+        <p class="stations__compte">3 stations</p>
+      </div>
+
+      <!-- Go : quand la liste est vide, afficher ce message à la place ({{else}} de {{range}}) -->
+      <!-- <p class="vide">Aucune station ne correspond à vos filtres.</p> -->
+
+      <ul class="liste">
+        <!-- Go : début de la boucle, une <li> par station ({{range .Stations}}) -->
+        <li class="station">
+          <div class="station__haut">
+            <div>
+              <h3 class="station__nom">Nanterre Université</h3>
+              <p class="station__distance">350 m du campus</p>
+            </div>
+            <!-- Go : classe "badge--ok" si vélos > 3, "badge--peu" si 1 à 3, "badge--vide" si 0 -->
+            <span class="badge badge--ok">Disponible</span>
+          </div>
+
+          <dl class="station__chiffres">
+            <div>
+              <dt>Vélos</dt>
+              <dd>7</dd>
+            </div>
+            <div>
+              <dt>dont électriques</dt>
+              <dd>2</dd>
+            </div>
+            <div>
+              <dt>Places libres</dt>
+              <dd>12</dd>
+            </div>
+          </dl>
+
+          <!-- Visualisation : barre de remplissage (vélos / capacité)
+               Go : calcule le pourcentage et mets-le dans style="--remplissage: 37%" -->
+          <div class="jauge" style="--remplissage: 37%" role="img" aria-label="7 vélos sur 19 emplacements">
+            <span class="jauge__barre"></span>
+          </div>
+          <p class="jauge__legende">7 vélos / 19 emplacements</p>
+        </li>
+        <!-- Go : fin de la boucle ({{end}}) -->
+
+        <!-- Exemples supplémentaires pour voir le rendu (à supprimer) -->
+        <li class="station">
+          <div class="station__haut">
+            <div>
+              <h3 class="station__nom">Gare de Nanterre Ville</h3>
+              <p class="station__distance">780 m du campus</p>
+            </div>
+            <span class="badge badge--peu">Peu de vélos</span>
+          </div>
+          <dl class="station__chiffres">
+            <div><dt>Vélos</dt><dd>2</dd></div>
+            <div><dt>dont électriques</dt><dd>0</dd></div>
+            <div><dt>Places libres</dt><dd>23</dd></div>
+          </dl>
+          <div class="jauge" style="--remplissage: 8%" role="img" aria-label="2 vélos sur 25 emplacements">
+            <span class="jauge__barre"></span>
+          </div>
+          <p class="jauge__legende">2 vélos / 25 emplacements</p>
+        </li>
+
+        <li class="station">
+          <div class="station__haut">
+            <div>
+              <h3 class="station__nom">Place de la Boule</h3>
+              <p class="station__distance">940 m du campus</p>
+            </div>
+            <span class="badge badge--vide">Vide</span>
+          </div>
+          <dl class="station__chiffres">
+            <div><dt>Vélos</dt><dd>0</dd></div>
+            <div><dt>dont électriques</dt><dd>0</dd></div>
+            <div><dt>Places libres</dt><dd>20</dd></div>
+          </dl>
+          <div class="jauge" style="--remplissage: 0%" role="img" aria-label="0 vélo sur 20 emplacements">
+            <span class="jauge__barre"></span>
+          </div>
+          <p class="jauge__legende">0 vélo / 20 emplacements</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- ===================== PIED DE PAGE ===================== -->
+  <footer class="pied">
+    <div class="conteneur">
+      <p>CampusLink · mission FR05 · Données : Open-Meteo et Vélib' Métropole (open data)</p>
+    </div>
+  </footer>
+
+</body>
+</html>

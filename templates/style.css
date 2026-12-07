@@ -1,0 +1,363 @@
+/* =========================================================
+   CampusLink · Météo et Vélib'
+   Feuille de style unique. Pas de JavaScript.
+   ========================================================= */
+
+/* ---------- 1. Couleurs et mesures (variables) ---------- */
+:root {
+  --fond: #f4f6f8;
+  --surface: #ffffff;
+  --texte: #17202a;
+  --texte-doux: #5b6775;
+  --bordure: #dde3ea;
+
+  --accent: #0b6e4f;        /* vert campus */
+  --accent-clair: #e3f3ec;
+  --accent-texte: #ffffff;
+
+  --ok: #1a7f4b;   --ok-fond: #e2f5ea;
+  --peu: #9a5b00;  --peu-fond: #fff1d6;
+  --vide: #b42318; --vide-fond: #fde7e5;
+  --alerte-fond: #fff4e5; --alerte-bord: #f0b860;
+
+  --rayon: 14px;
+  --ombre: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 12px rgba(16, 24, 40, .06);
+  --police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Mode sombre automatique, selon le réglage de l'ordinateur */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #0f1419;
+    --surface: #182029;
+    --texte: #e8edf2;
+    --texte-doux: #9aa7b4;
+    --bordure: #2a3541;
+    --accent: #3fbf8f;
+    --accent-clair: #17352b;
+    --accent-texte: #0c1a14;
+    --ok: #5fd39a;   --ok-fond: #143726;
+    --peu: #f2b84b;  --peu-fond: #3a2c10;
+    --vide: #ff8a7a; --vide-fond: #3d1a17;
+    --alerte-fond: #33270f; --alerte-bord: #8a6420;
+    --ombre: 0 1px 2px rgba(0, 0, 0, .3);
+  }
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+
+.conteneur {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------- 3. En-tête ---------- */
+.entete {
+  background: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.entete__contenu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.logo__pastille {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-texte);
+  font-weight: 700;
+  font-size: .85rem;
+}
+
+.nav { display: flex; gap: 4px; }
+
+.nav__lien {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--texte-doux);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nav__lien:hover { background: var(--fond); color: var(--texte); }
+
+.nav__lien--actif { background: var(--accent-clair); color: var(--accent); }
+
+/* ---------- 4. Introduction ---------- */
+.intro { padding: 32px 0 24px; }
+
+.intro h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+
+.intro__texte { margin-top: 8px; color: var(--texte-doux); max-width: 60ch; }
+
+.intro__maj { margin-top: 8px; font-size: .875rem; color: var(--texte-doux); }
+
+/* ---------- 5. Alerte (erreur) ---------- */
+.alerte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  border: 1px solid var(--alerte-bord);
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: var(--alerte-fond);
+}
+
+/* ---------- 6. Grille et cartes ---------- */
+.grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 760px) {
+  .grille { grid-template-columns: 1.1fr 1fr; }
+}
+
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  padding: 20px;
+}
+
+.carte__titre {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--texte-doux);
+  margin-bottom: 16px;
+}
+
+/* ---------- 7. Météo ---------- */
+.meteo__temperature {
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.meteo__unite { font-size: 1.5rem; font-weight: 500; color: var(--texte-doux); margin-left: 4px; }
+
+.meteo__lieu { margin-top: 6px; color: var(--texte-doux); }
+
+.meteo__details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+
+.meteo__detail {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--fond);
+}
+
+.meteo__detail dt { font-size: .8rem; color: var(--texte-doux); }
+.meteo__detail dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.meteo__conseil {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-clair);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* ---------- 8. Filtres (formulaire) ---------- */
+.filtres__form { display: grid; gap: 14px; }
+
+.champ { display: grid; gap: 6px; }
+
+.champ__label { font-size: .9rem; font-weight: 500; }
+
+.champ__input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--texte);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+}
+
+.champ__input:focus,
+.bouton:focus-visible,
+.nav__lien:focus-visible,
+.case input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.case { display: flex; align-items: center; gap: 8px; font-size: .95rem; }
+.case input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+.bouton {
+  justify-self: start;
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-texte);
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bouton:hover { filter: brightness(1.08); }
+
+/* ---------- 9. Liste des stations ---------- */
+.stations { margin: 32px 0 48px; }
+
+.stations__entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stations__entete h2 { font-size: 1.35rem; }
+
+.stations__compte { color: var(--texte-doux); font-size: .9rem; }
+
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.station {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  padding: 18px;
+}
+
+.station__haut {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.station__nom { font-size: 1.05rem; }
+
+.station__distance { font-size: .875rem; color: var(--texte-doux); margin-top: 2px; }
+
+.station__chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0 14px;
+}
+
+.station__chiffres dt { font-size: .75rem; color: var(--texte-doux); }
+.station__chiffres dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Badges d'état */
+.badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge--ok   { background: var(--ok-fond);   color: var(--ok); }
+.badge--peu  { background: var(--peu-fond);  color: var(--peu); }
+.badge--vide { background: var(--vide-fond); color: var(--vide); }
+
+/* Jauge : la largeur vient de la variable --remplissage (mise par Go) */
+.jauge {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  overflow: hidden;
+}
+
+.jauge__barre {
+  display: block;
+  height: 100%;
+  width: var(--remplissage, 0%);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.jauge__legende { margin-top: 6px; font-size: .8rem; color: var(--texte-doux); }
+
+.vide {
+  padding: 24px;
+  text-align: center;
+  color: var(--texte-doux);
+  background: var(--surface);
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon);
+}
+
+/* ---------- 10. Pied de page ---------- */
+.pied {
+  border-top: 1px solid var(--bordure);
+  padding: 20px 0;
+  font-size: .85rem;
+  color: var(--texte-doux);
+}
+
+/* ---------- 11. Petits écrans ---------- */
+@media (max-width: 480px) {
+  .entete__contenu { padding-top: 8px; padding-bottom: 8px; }
+  .nav { width: 100%; }
+  .nav__lien { flex: 1; text-align: center; }
+  .meteo__temperature { font-size: 2.8rem; }
+}
