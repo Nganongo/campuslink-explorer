@@ -33,7 +33,7 @@
         La météo actuelle et les stations Vélib' autour du campus de Nanterre, en temps réel.
       </p>
       <!-- Go : heure de la dernière mise à jour -->
-      <p class="intro__maj">Mis à jour à <time>10:00</time></p>
+      <p class="intro__maj">Mis à jour à <time>{{.Meteo.Current.Time}}</time></p>
     </section>
 
     <!-- ===================== MESSAGE D'ERREUR ===================== -->
@@ -52,7 +52,7 @@
 
         <div class="meteo__principal">
           <!-- Go : température actuelle -->
-          <p class="meteo__temperature">{{.Meteo.Current.Temperature}}<span class="meteo__unite">°C</span></p>
+          <p class="meteo__temperature">{{printf "%.1f" .Meteo.Current.Temperature}}<span class="meteo__unite">°C</span></p>
           <p class="meteo__lieu">Nanterre · 48.89, 2.20</p>
         </div>
 
