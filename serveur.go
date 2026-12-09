@@ -12,6 +12,7 @@ type DonneePage struct {
 	Station []Station
 	Erreur  string
 	Min     int
+	Rayon   int
 }
 
 var (
@@ -31,6 +32,11 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 	} else {
 		d.Meteo = m
 	}
+	minVelos, _ := strconv.Atoi(r.URL.Query().Get("min"))
+	rayon, err := strconv.Atoi(r.URL.Query().Get("rayon"))
+	if err != nil {
+		rayon = 1000
+	}
 	// stations Velib : on telecharge les deux listes, on les fusionne,
 	// puis on garde celles a moins de 1000 m du campus
 	info, etat, err := recupererStations(urlVelib)
@@ -38,7 +44,7 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 		d.Erreur = "Velib' indisponible pour le moment"
 	} else {
 		stations := fusionner(info, etat)
-		d.Station = filtrer(stations, campusLat, campusLon, 1000, 0)
+		d.Station = filtrer(stations, campusLat, campusLon, float64(rayon), minVelos)
 	}
 	fmt.Println("stations trouvees :", len(d.Station))
 	if err := pages.Execute(w, d); err != nil {
