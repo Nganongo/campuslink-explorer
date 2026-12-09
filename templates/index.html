@@ -33,15 +33,17 @@
         La météo actuelle et les stations Vélib' autour du campus de Nanterre, en temps réel.
       </p>
       <!-- Go : heure de la dernière mise à jour -->
-      <p class="intro__maj">Mis à jour à <time>10:00</time></p>
+      <p class="intro__maj">Mis à jour à <time>{{.Meteo.Current.Time}}</time></p>
     </section>
 
     <!-- ===================== MESSAGE D'ERREUR ===================== -->
     <!-- Go : n'afficher ce bloc que s'il y a une erreur, avec un bloc if sur .Erreur -->
+     {{if .Erreur}}
     <div class="alerte" role="alert">
       <strong>Données indisponibles.</strong>
-      <span>L'API Vélib' ne répond pas pour le moment. Réessayez dans quelques minutes.</span>
+      <span>{{.Erreur}}</span>
     </div>
+    {{end}}
 
     <div class="grille">
 
@@ -51,7 +53,7 @@
 
         <div class="meteo__principal">
           <!-- Go : température actuelle -->
-          <p class="meteo__temperature">8.4<span class="meteo__unite">°C</span></p>
+          <p class="meteo__temperature">{{printf "%.1f" .Meteo.Current.Temperature}}<span class="meteo__unite">°C</span></p>
           <p class="meteo__lieu">Nanterre · 48.89, 2.20</p>
         </div>
 
@@ -59,12 +61,12 @@
           <div class="meteo__detail">
             <dt>Vent</dt>
             <!-- Go : vitesse du vent -->
-            <dd>12.6 km/h</dd>
+            <dd>{{.Meteo.Current.Vent}}km/h</dd>
           </div>
           <div class="meteo__detail">
             <dt>Relevé</dt>
             <!-- Go : current.time -->
-            <dd>2026-11-16T10:00</dd>
+            <dd>{{.Meteo.Current.Time}}</dd>
           </div>
         </dl>
 

@@ -18,13 +18,13 @@ var (
 	campusLat = 48.89
 	campusLon = 2.20
 	urlVelib  = "https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole"
-	urlMeteo  = ""
+	urlMeteo  = "https://api.open-meteo.com"
 )
 var pages = template.Must(template.ParseFiles("templates/index.html"))
 
 func pageAccueil(w http.ResponseWriter, r *http.Request) {
 	var d DonneePage
-	m, err := recupererMeteo("https://api.open-meteo.com", campusLat, campusLon)
+	m, err := recupererMeteo(urlMeteo, campusLat, campusLon)
 	if err != nil {
 		d.Erreur = "Meteo indisponible pour le moment"
 	} else {
