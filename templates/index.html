@@ -38,13 +38,12 @@
 
     <!-- ===================== MESSAGE D'ERREUR ===================== -->
     <!-- Go : n'afficher ce bloc que s'il y a une erreur, avec un bloc if sur .Erreur -->
-     {{if .Erreur}}
+   {{if .Erreur}}
     <div class="alerte" role="alert">
       <strong>Données indisponibles.</strong>
       <span>{{.Erreur}}</span>
     </div>
     {{end}}
-
     <div class="grille">
 
       <!-- ===================== CARTE MÉTÉO ===================== -->
@@ -61,7 +60,7 @@
           <div class="meteo__detail">
             <dt>Vent</dt>
             <!-- Go : vitesse du vent -->
-            <dd>{{.Meteo.Current.Vent}}km/h</dd>
+            <dd>{{.Meteo.Current.Vent}} km/h</dd>
           </div>
           <div class="meteo__detail">
             <dt>Relevé</dt>
@@ -109,7 +108,7 @@
       <div class="stations__entete">
         <h2 id="titre-stations">Stations proches</h2>
         <!-- Go : nombre de stations trouvées -->
-        <p class="stations__compte">3 stations</p>
+        <p class="stations__compte">{{len .Station}} stations</p>
       </div>
 
       <!-- Go : quand la liste est vide, afficher ce message à la place (le else du range) -->
@@ -117,28 +116,35 @@
 
       <ul class="liste">
         <!-- Go : début de la boucle, une <li> par station (range sur .Stations) -->
-        <li class="station">
+        {{range .Station}}
+          <li class="station">
           <div class="station__haut">
             <div>
-              <h3 class="station__nom">Nanterre Université</h3>
-              <p class="station__distance">350 m du campus</p>
+              <h3 class="station__nom">{{.Nom}}</h3>
+              <p class="station__distance">{{printf "%.0f" .Distance}} m du campus</p>
             </div>
             <!-- Go : classe "badge--ok" si vélos > 3, "badge--peu" si 1 à 3, "badge--vide" si 0 -->
+           {{if gt .Velos 3}}
             <span class="badge badge--ok">Disponible</span>
+            {{else if gt .Velos 0}}
+            <span class="badge badge--peu">Peu de vélos</span>
+          {{else}}
+            <span class="badge badge--vide">Vide</span>
+            {{end}}
           </div>
 
           <dl class="station__chiffres">
             <div>
               <dt>Vélos</dt>
-              <dd>7</dd>
+              <dd>{{.Velos}}</dd>
             </div>
             <div>
               <dt>dont électriques</dt>
-              <dd>2</dd>
+              <dd>{{.Electric}}</dd>
             </div>
             <div>
               <dt>Places libres</dt>
-              <dd>12</dd>
+              <dd>{{.Places}}</dd>
             </div>
           </dl>
 
@@ -147,48 +153,10 @@
           <div class="jauge" style="--remplissage: 37%" role="img" aria-label="7 vélos sur 19 emplacements">
             <span class="jauge__barre"></span>
           </div>
-          <p class="jauge__legende">7 vélos / 19 emplacements</p>
+          <p class="jauge__legende">{{.Velos}} vélos / {{.Capacite}} emplacements</p>
         </li>
+        {{end}}
         <!-- Go : fin de la boucle (end) -->
-
-        <!-- Exemples supplémentaires pour voir le rendu (à supprimer) -->
-        <li class="station">
-          <div class="station__haut">
-            <div>
-              <h3 class="station__nom">Gare de Nanterre Ville</h3>
-              <p class="station__distance">780 m du campus</p>
-            </div>
-            <span class="badge badge--peu">Peu de vélos</span>
-          </div>
-          <dl class="station__chiffres">
-            <div><dt>Vélos</dt><dd>2</dd></div>
-            <div><dt>dont électriques</dt><dd>0</dd></div>
-            <div><dt>Places libres</dt><dd>23</dd></div>
-          </dl>
-          <div class="jauge" style="--remplissage: 8%" role="img" aria-label="2 vélos sur 25 emplacements">
-            <span class="jauge__barre"></span>
-          </div>
-          <p class="jauge__legende">2 vélos / 25 emplacements</p>
-        </li>
-
-        <li class="station">
-          <div class="station__haut">
-            <div>
-              <h3 class="station__nom">Place de la Boule</h3>
-              <p class="station__distance">940 m du campus</p>
-            </div>
-            <span class="badge badge--vide">Vide</span>
-          </div>
-          <dl class="station__chiffres">
-            <div><dt>Vélos</dt><dd>0</dd></div>
-            <div><dt>dont électriques</dt><dd>0</dd></div>
-            <div><dt>Places libres</dt><dd>20</dd></div>
-          </dl>
-          <div class="jauge" style="--remplissage: 0%" role="img" aria-label="0 vélo sur 20 emplacements">
-            <span class="jauge__barre"></span>
-          </div>
-          <p class="jauge__legende">0 vélo / 20 emplacements</p>
-        </li>
       </ul>
     </section>
   </main>
