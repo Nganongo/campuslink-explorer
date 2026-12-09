@@ -44,7 +44,7 @@ func distance(lat1, lon1, lat2, lon2 float64) float64 {
 	rad := math.Pi / 180
 	// ecart de l'est ouest
 	x := (lon2 - lon1) * rad * math.Cos((lat1+lat2)/2*rad)
-	//ecart nord sud
+	// ecart nord sud
 	y := (lat2 - lat1) * rad
 	return RayonTerre * math.Sqrt(x*x+y*y)
 }

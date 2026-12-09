@@ -13,8 +13,8 @@ var (
 	ErrIntrouvable = errors.New("ressource introuvable")
 )
 
-// lireJSON appelle une api par adresse et range le json dans v retour nil comme tout va bien
-// sinon elle renvoie une erreur
+// lireJSON appelle l'API à l'adresse donnée et range le JSON dans v.
+// Elle renvoie nil si tout va bien, sinon une erreur.
 func lireJSON(adresse string, v any) error {
 	req, err := http.NewRequest(http.MethodGet, adresse, nil)
 	if err != nil {

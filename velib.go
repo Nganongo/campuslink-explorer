@@ -44,5 +44,4 @@ func recupererStations(baseURL string) ([]InfoStation, []EtatStation, error) {
 		return nil, nil, fmt.Errorf("Velib Etats: %w", err)
 	}
 	return infos.Data.Stations, etats.Data.Stations, nil
-
 }

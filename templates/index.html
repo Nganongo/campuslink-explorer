@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CampusLink · Météo et Vélib'</title>
   <!-- Go : sers le dossier static/ avec http.FileServer sur la route /static/ -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
     </section>
 
     <!-- ===================== MESSAGE D'ERREUR ===================== -->
-    <!-- Go : n'afficher ce bloc que s'il y a une erreur, par exemple {{if .Erreur}} ... {{end}} -->
+    <!-- Go : n'afficher ce bloc que s'il y a une erreur, avec un bloc if sur .Erreur -->
     <div class="alerte" role="alert">
       <strong>Données indisponibles.</strong>
       <span>L'API Vélib' ne répond pas pour le moment. Réessayez dans quelques minutes.</span>
@@ -110,11 +110,11 @@
         <p class="stations__compte">3 stations</p>
       </div>
 
-      <!-- Go : quand la liste est vide, afficher ce message à la place ({{else}} de {{range}}) -->
+      <!-- Go : quand la liste est vide, afficher ce message à la place (le else du range) -->
       <!-- <p class="vide">Aucune station ne correspond à vos filtres.</p> -->
 
       <ul class="liste">
-        <!-- Go : début de la boucle, une <li> par station ({{range .Stations}}) -->
+        <!-- Go : début de la boucle, une <li> par station (range sur .Stations) -->
         <li class="station">
           <div class="station__haut">
             <div>
@@ -147,7 +147,7 @@
           </div>
           <p class="jauge__legende">7 vélos / 19 emplacements</p>
         </li>
-        <!-- Go : fin de la boucle ({{end}}) -->
+        <!-- Go : fin de la boucle (end) -->
 
         <!-- Exemples supplémentaires pour voir le rendu (à supprimer) -->
         <li class="station">
