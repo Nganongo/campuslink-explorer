@@ -6,8 +6,9 @@ import (
 )
 
 func main() {
-
-	m, err := recupererMeteo("https://api.open-meteo.com", 48.89, 2.20)
+	lat := 48.89
+	lon := 2.20
+	m, err := recupererMeteo("https://api.open-meteo.com", lat, lon)
 	if err != nil {
 		fmt.Println("ERREUR", err)
 		os.Exit(1)
@@ -17,6 +18,19 @@ func main() {
 	info, etat, err := recupererStations("https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole")
 	if err != nil {
 		fmt.Println("ERREUR", err)
+		os.Exit(1)
 	}
 	fmt.Println(len(info), len(etat))
+	station := fusionner(info, etat)
+	fmt.Println(len(station))
+	fmt.Printf("%+v\n", station[0])
+	s := station[0]
+	d := distance(lat, lon, station[0].Latitude, station[0].Longitude)
+	fmt.Printf("%s : %.0f m\n", s.Nom, d)
+
+	proches := filtrer(station, lat, lon, 1000, 0)
+	fmt.Println(len(proches), "stations à moins de 1 km")
+	for _, s := range proches {
+		fmt.Printf("%.0f m  %s : %d vélos, %d places\n", s.Distance, s.Nom, s.Velos, s.Places)
+	}
 }
