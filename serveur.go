@@ -37,6 +37,8 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		rayon = 1000
 	}
+	d.Min = minVelos
+	d.Rayon = rayon
 	// stations Velib : on telecharge les deux listes, on les fusionne,
 	// puis on garde celles a moins de 1000 m du campus
 	info, etat, err := recupererStations(urlVelib)
