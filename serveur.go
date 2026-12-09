@@ -22,7 +22,6 @@ var (
 )
 var pages = template.Must(template.ParseFiles("templates/index.html"))
 
-
 func pageAccueil(w http.ResponseWriter, r *http.Request) {
 	var d DonneePage
 	m, err := recupererMeteo(urlMeteo, campusLat, campusLon)
