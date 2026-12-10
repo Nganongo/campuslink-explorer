@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusLink · Catalogue des stations</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <header class="entete">
+    <div class="conteneur entete__contenu">
+      <a class="logo" href="/">
+        <span class="logo__pastille" aria-hidden="true">CL</span>
+        <span>Campus<strong>Link</strong></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a class="nav__lien" href="/">Accueil</a>
+        <a class="nav__lien nav__lien--actif" href="/stations">Stations</a>
+        <a class="nav__lien" href="/apropos">À propos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteneur">
+
+    <section class="intro">
+      <h1>Catalogue des stations Vélib'</h1>
+      <p class="intro__texte">Cherchez une station par son nom ou son code, filtrez, triez.</p>
+    </section>
+
+    <!-- FORMULAIRE : envoie /stations?q=...&rayon=...&min=...&tri=...&parpage=...
+         Les valeurs reviennent de Go (.Q, .Rayon...) pour que le formulaire les garde. -->
+    <section class="carte filtres" aria-labelledby="titre-filtres">
+      <h2 id="titre-filtres" class="carte__titre">Rechercher et filtrer</h2>
+      <form class="filtres__form filtres__form--ligne" action="/stations" method="get">
+        <label class="champ">
+          <span class="champ__label">Nom ou code</span>
+          <input class="champ__input" type="search" name="q" value="{{.Q}}" placeholder="ex. Nanterre ou 22401">
+        </label>
+
+        <label class="champ">
+          <span class="champ__label">Distance du campus</span>
+          <select class="champ__input" name="rayon">
+            <option value="500" {{if eq .Rayon 500}}selected{{end}}>500 m</option>
+            <option value="1000" {{if eq .Rayon 1000}}selected{{end}}>1 km</option>
+            <option value="2000" {{if eq .Rayon 2000}}selected{{end}}>2 km</option>
+            <option value="5000" {{if eq .Rayon 5000}}selected{{end}}>5 km</option>
+          </select>
+        </label>
+
+        <label class="champ">
+          <span class="champ__label">Vélos disponibles, au minimum</span>
+          <input class="champ__input" type="number" name="min" min="0" max="60" value="{{.Min}}">
+        </label>
+
+        <label class="champ">
+          <span class="champ__label">Trier par</span>
+          <select class="champ__input" name="tri">
+            <option value="distance" {{if eq .Tri "distance"}}selected{{end}}>Distance</option>
+            <option value="velos" {{if eq .Tri "velos"}}selected{{end}}>Vélos disponibles</option>
+          </select>
+        </label>
+
+        <label class="champ">
+          <span class="champ__label">Par page</span>
+          <select class="champ__input" name="parpage">
+            <option value="10" {{if eq .ParPage 10}}selected{{end}}>10</option>
+            <option value="20" {{if eq .ParPage 20}}selected{{end}}>20</option>
+            <option value="30" {{if eq .ParPage 30}}selected{{end}}>30</option>
+          </select>
+        </label>
+
+        <button class="bouton" type="submit">Appliquer</button>
+      </form>
+    </section>
+
+    <section class="stations" aria-labelledby="titre-stations">
+      <div class="stations__entete">
+        <h2 id="titre-stations">Résultats</h2>
+        <p class="stations__compte">{{.Total}} stations · page {{.Page}}</p>
+      </div>
+
+      <!-- EMPLACEMENT DU GRAPHIQUE SVG (étape suivante) -->
+
+      <ul class="liste">
+        {{range .Stations}}
+        <li class="station">
+          <div class="station__haut">
+            <div>
+              <h3 class="station__nom"><a href="/stations/{{.ID}}">{{.Nom}}</a></h3>
+              <p class="station__distance">{{printf "%.0f" .Distance}} m du campus · code {{.Code}}</p>
+            </div>
+            {{if gt .Velos 3}}<span class="badge badge--ok">Disponible</span>
+            {{else if gt .Velos 0}}<span class="badge badge--peu">Peu de vélos</span>
+            {{else}}<span class="badge badge--vide">Vide</span>{{end}}
+          </div>
+
+          <dl class="station__chiffres">
+            <div><dt>Vélos</dt><dd>{{.Velos}}</dd></div>
+            <div><dt>dont électriques</dt><dd>{{.Electric}}</dd></div>
+            <div><dt>Places libres</dt><dd>{{.Places}}</dd></div>
+          </dl>
+
+          <div class="jauge" style="--remplissage: {{.Remplissage}}%" role="img" aria-label="{{.Velos}} vélos sur {{.Capacite}} emplacements">
+            <span class="jauge__barre"></span>
+          </div>
+          <p class="jauge__legende">{{.Velos}} vélos / {{.Capacite}} emplacements</p>
+        </li>
+        {{else}}
+        <p class="vide">Aucune station ne correspond à votre recherche.</p>
+        {{end}}
+      </ul>
+
+      <!-- PAGINATION : les liens recopient TOUS les paramètres (recherche, filtres, tri) -->
+      <nav class="pagination" aria-label="Pages">
+        {{if .PagePrec}}
+        <a class="bouton bouton--clair" href="/stations?q={{.Q}}&rayon={{.Rayon}}&min={{.Min}}&tri={{.Tri}}&parpage={{.ParPage}}&page={{.PagePrec}}">← Précédent</a>
+        {{end}}
+        <span class="pagination__info">Page {{.Page}}</span>
+        {{if .PageSuiv}}
+        <a class="bouton bouton--clair" href="/stations?q={{.Q}}&rayon={{.Rayon}}&min={{.Min}}&tri={{.Tri}}&parpage={{.ParPage}}&page={{.PageSuiv}}">Suivant →</a>
+        {{end}}
+      </nav>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur">
+      <p>CampusLink Explorer · Données : Vélib' Métropole (open data GBFS) et Open-Meteo</p>
+    </div>
+  </footer>
+
+</body>
+</html>
