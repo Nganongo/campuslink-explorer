@@ -89,7 +89,7 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 	d.Rayon = rayon
 	// stations Velib : on telecharge les deux listes, on les fusionne,
 	// puis on garde celles a moins de 1000 m du campus
-	info, etat, err := recupererStations(urlVelib)
+	info, etat, err := recupererStationsCache(urlVelib)
 	if err != nil {
 		d.Erreur = "Velib' indisponible pour le moment"
 	} else {
@@ -100,21 +100,6 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 	d.HauteurGraph = len(d.Barres) * 40
 	if err := pages.Execute(w, d); err != nil {
 		http.Error(w, "page indisponible", http.StatusInternalServerError)
-	}
-}
-
-func pageStations(w http.ResponseWriter, r *http.Request) {
-	info, etat, err := recupererStations(urlVelib)
-	if err != nil {
-		http.Error(w, "velib' indisponible", http.StatusBadGateway)
-		return
-	}
-	stations := fusionner(info, etat)
-	textMin := r.URL.Query().Get("min")
-	minVelos, _ := strconv.Atoi(textMin)
-	proches := filtrer(stations, campusLat, campusLon, 1000, minVelos)
-	for _, s := range proches {
-		fmt.Fprintf(w, "%.0f m %s : %d velos, %d places\n", s.Distance, s.Nom, s.Velos, s.Places)
 	}
 }
 
@@ -142,7 +127,7 @@ func pageCatalogue(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 3. appeler l'API ; en panne → 502
-	infos, etats, err := recupererStations(urlVelib)
+	infos, etats, err := recupererStationsCache(urlVelib)
 	if err != nil {
 		pageErreur(w, http.StatusBadGateway, "Vélib' ne répond pas pour le moment.")
 		return

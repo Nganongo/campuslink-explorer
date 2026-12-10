@@ -2,6 +2,15 @@ package main
 
 import (
 	"fmt"
+	"sync"
+	"time"
+)
+
+var (
+	verrou     sync.Mutex
+	cacheInfos []InfoStation
+	cacheEtats []EtatStation
+	cacheHeure time.Time
 )
 
 type InfoStation struct {
@@ -45,4 +54,19 @@ func recupererStations(baseURL string) ([]InfoStation, []EtatStation, error) {
 		return nil, nil, fmt.Errorf("Velib Etats: %w", err)
 	}
 	return infos.Data.Stations, etats.Data.Stations, nil
+}
+
+// comme recupererStations, mais garde le résultat 2 minutes en mémoire
+func recupererStationsCache(baseURL string) ([]InfoStation, []EtatStation, error) {
+	verrou.Lock() // une seule requête à la fois touche au cache
+	defer verrou.Unlock()
+	if cacheInfos != nil && time.Since(cacheHeure) < 2*time.Minute {
+		return cacheInfos, cacheEtats, nil
+	}
+	infos, etats, err := recupererStations(baseURL)
+	if err != nil {
+		return nil, nil, err
+	}
+	cacheInfos, cacheEtats, cacheHeure = infos, etats, time.Now()
+	return infos, etats, nil
 }
