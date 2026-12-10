@@ -31,8 +31,10 @@ var (
 	modeleCatalogue = template.Must(template.ParseFiles("templates/catalogue.html"))
 )
 
-var pageErr = template.Must(template.ParseFiles("templates/erreur.html"))
-var pageAP = template.Must(template.ParseFiles("templates/apropos.html"))
+var (
+	pageErr = template.Must(template.ParseFiles("templates/erreur.html"))
+	pageAP  = template.Must(template.ParseFiles("templates/apropos.html"))
+)
 
 func pageAPropos(w http.ResponseWriter, r *http.Request) {
 	if err := pageAP.Execute(w, nil); err != nil {
