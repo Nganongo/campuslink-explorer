@@ -9,12 +9,12 @@ import (
 )
 
 type DonneePage struct {
-	Meteo   Meteo
-	MeteoOK bool
-	Station []Station
-	Erreur  string
-	Min     int
-	Rayon   int
+	Meteo        Meteo
+	MeteoOK      bool
+	Station      []Station
+	Erreur       string
+	Min          int
+	Rayon        int
 	Barres       []Barre
 	HauteurGraph int
 }
