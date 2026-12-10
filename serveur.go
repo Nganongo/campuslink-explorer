@@ -17,6 +17,7 @@ type DonneePage struct {
 	Rayon        int
 	Barres       []Barre
 	HauteurGraph int
+	Service      string
 }
 
 var (
@@ -124,10 +125,13 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 		stations := fusionner(info, etat)
 		d.Station = filtrer(stations, campusLat, campusLon, float64(rayon), minVelos)
 	}
+	if c, err := recupererCommune(campusLat, campusLon); err == nil {
+		d.Service = fmt.Sprintf("%s (%d habitants)", c.Nom, c.Population)
+	}
 	d.Barres = construireBarres(d.Station)
 	d.HauteurGraph = len(d.Barres) * 40
 	if err := pages.Execute(w, d); err != nil {
-		http.Error(w, "page indisponible", http.StatusInternalServerError)
+		fmt.Println("erreur template :", err)
 	}
 }
 

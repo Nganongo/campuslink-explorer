@@ -3,8 +3,6 @@
 > Mission FR05 · Ynov Nanterre B1 · Dév. Web & Conso. d'API
 > Site web en Go (bibliothèque standard uniquement), HTML et CSS, sans JavaScript.
 
-
-
 ## 1. L'univers et les fonctions
 
 **Univers :** la mobilité autour du campus. Le site aide les étudiants à savoir s'ils peuvent rentrer ou partir en Vélib' : il montre la météo actuelle du campus et les stations Vélib' proches, avec le nombre de vélos (dont électriques) et de places libres, en temps réel.
@@ -17,8 +15,8 @@
 |---|---|---|
 | S1 | Accueil (météo + 3 stations les plus proches), catalogue, page d'erreur, en-tête et pied communs | `/`, `/stations`, `erreur.html` |
 | S1 | Page « À propos » (équipe et journal de bord) | `/apropos` |
-| S1 | ⚠️ Fiche d'une station | `/stations/{id}` |
-| S2 | Routes d'API décodées dans des structs Go : météo, `station_information`, `station_status` ⚠️ + `system_information` | `meteo.go`, `velib.go` |
+| S1 | Fiche d'une station (disponibilité, jauge, capacité, position et lien vers la carte) | `/stations/{id}` |
+| S2 | Quatre routes d'API décodées dans des structs Go : Open-Meteo `forecast`, Vélib' `station_information` et `station_status`, API Géo `communes` | `meteo.go`, `velib.go`, `commune.go` |
 | S3 | Recherche dans **le nom** et **le code** de la station, sans tenir compte des majuscules | `catalogue.go` → `rechercher` |
 | S4 | Deux filtres numériques combinables : **distance maximale** du campus et **nombre minimum de vélos** ; le formulaire garde les valeurs | `filtre.go` → `filtrer` |
 | S5 | Deux tris (**distance**, **vélos disponibles**), 10/20/30 par page, liens précédent/suivant qui gardent recherche, filtres et tri | `catalogue.go` → `trier`, `paginer` |
@@ -26,7 +24,7 @@
 | S7 | Graphique SVG en barres calculé par le serveur : vélos disponibles des stations affichées (longueur proportionnelle à la station la mieux remplie) | `graphique.go` → `construireBarres`, `index.html` |
 | S8 | `html/template` uniquement, entrées validées (`lireEntier`), aucune clé (API sans clé), aucune donnée collectée sur les visiteurs | |
 
-**Niveau + :** deux API combinées (Vélib' + Open-Meteo) sur la même page ; ⚠️ cache des stations pendant 2 minutes (`velib.go` → `recupererStationsCache`), si réalisé.
+**Niveau + :** trois API combinées sur l'accueil (Open-Meteo, Vélib', API Géo) ; cache des stations pendant 2 minutes (`velib.go` → `recupererStationsCache`), pour ne pas rappeler Vélib' à chaque page.
 
 ## 2. Lancer le site
 
@@ -46,7 +44,7 @@ Puis ouvrir **http://localhost:8080** dans le navigateur. Arrêter le serveur av
 |---|---|---|
 | `GET /` | `min`, `rayon` (facultatifs) | Accueil : météo du campus, stations à moins de 1 km et graphique |
 | `GET /stations` | `q` (texte), `rayon` (500, 1000, 2000, 5000 m ; défaut 5000), `min` (≥ 0 ; défaut 0), `tri` (`distance` ou `velos`), `page` (≥ 1), `parpage` (10, 20 ou 30) | Catalogue avec recherche, filtres, tri et pagination |
-| ⚠️ `GET /stations/{id}` | `id` : identifiant Vélib' | Fiche d'une station (404 si inconnue) |
+| `GET /stations/{id}` | `id` : identifiant Vélib' | Fiche d'une station (404 si inconnue, 400 si l'id n'est pas un nombre) |
 | `GET /apropos` | aucun | L'équipe et le journal de bord |
 | `GET /static/…` | | Fichiers CSS |
 | toute autre adresse | | Page d'erreur 404 |
@@ -60,12 +58,12 @@ Exemple : `/stations?q=nanterre&rayon=2000&min=5&tri=velos&parpage=10&page=2`
 | Open-Meteo | `GET https://api.open-meteo.com/v1/forecast?latitude=…&longitude=…&current=temperature_2m,wind_speed_10m&timezone=Europe/Paris` | Température et vent actuels au campus |
 | Vélib' Métropole (GBFS) | `GET …/Velib_Metropole/station_information.json` | La collection : ~1 500 stations (nom, code, position, capacité) |
 | Vélib' Métropole (GBFS) | `GET …/Velib_Metropole/station_status.json` | L'état en temps réel : vélos mécaniques et électriques, places libres |
-| ⚠️ Vélib' Métropole (GBFS) | `GET …/Velib_Metropole/system_information.json` | Informations sur le service |
+| API Géo (geo.api.gouv.fr) | `GET https://geo.api.gouv.fr/communes?lat=…&lon=…&fields=nom,code,codesPostaux,population` | La commune du campus (nom, code postal, population), affichée dans le pied de page |
 
 Adresse de base Vélib' : `https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole`
 Les deux routes Vélib' sont jointes en Go par `station_id` (une `map`). La recherche, les filtres, le tri et la pagination sont programmés en Go : on n'utilise aucun paramètre de filtrage des API.
 
-**Sources des données :** Vélib' Métropole (open data, licence ODbL) et Open-Meteo (CC BY 4.0). Elles sont citées dans le pied de page.
+**Sources des données :** Vélib' Métropole (open data, licence ODbL), Open-Meteo (CC BY 4.0) et API Géo (Etalab, licence ouverte). Elles sont citées dans le pied de page.
 
 ## 5. Scénario de test
 
@@ -83,7 +81,7 @@ Les deux routes Vélib' sont jointes en Go par `station_id` (une `map`). La rech
 | 10 | `/stations?min=abc` | Paramètre invalide | Page d'erreur 400 | ✅ Erreur 400 « Paramètre invalide » |
 | 11 | `/stations?parpage=15` | Valeur interdite | Page d'erreur 400 | |
 | 12 | `/nimporte` | Adresse inconnue | Page d'erreur 404 | ✅ Erreur 404 « Page introuvable » |
-| 13 | ⚠️ `/stations/1` | Station inconnue | Page d'erreur 404 | |
+| 13 | `/stations/1` | Station inconnue | Page d'erreur 404 | |
 | 14 | `/stations` Wi-Fi coupé | API en panne | Page d'erreur 502, le serveur continue de tourner | ✅ Erreur 502 « Vélib' ne répond pas » |
 | 15 | `/` Wi-Fi coupé | API en panne | Bandeau « Données indisponibles », pas de page cassée | ✅ bandeau affiché |
 | 16 | `/apropos` | Page À propos | L'équipe et le journal de bord, même menu que les autres pages | |
@@ -94,8 +92,8 @@ Les deux routes Vélib' sont jointes en Go par `station_id` (une `map`). La rech
 
 | Membre | Réalisations |
 |---|---|
-| NGANONGO | `api.go` (appel générique avec délai), `meteo.go`, `velib.go`, `filtre.go` (jointure, distance, filtres, jauge, vélos électriques), `catalogue.go` (recherche, tri, pagination), `serveur.go` (routes, accueil, catalogue, erreur 400/502) |
-| ⚠️ Prénom du binôme | ⚠️ page d'erreur et route 404, page À propos, graphique SVG, .gitignore… (à compléter) |
+| NGANONGO | `api.go` (appel générique avec délai), `meteo.go`, `velib.go`, `filtre.go` (jointure, distance, filtres, jauge, vélos électriques), `catalogue.go` (recherche, tri, pagination), `serveur.go` (routes, accueil, catalogue, fiche station, erreurs 400/502), cache des stations, `commune.go` (API Géo) |
+| Antonin Mingot | Page d'erreur (`erreur.html`, `pageErreur`) et route 404 pour les adresses inconnues, page À propos (`apropos.html`, `pageAPropos`), graphique SVG (`graphique.go`), `.gitignore` |
 
 **Usage de l'IA (Claude)**
 
