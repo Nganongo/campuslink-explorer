@@ -16,7 +16,7 @@
 | S1 | Accueil (météo + 3 stations les plus proches), catalogue, page d'erreur, en-tête et pied communs | `/`, `/stations`, `erreur.html` |
 | S1 | Page « À propos » (équipe et journal de bord) | `/apropos` |
 | S1 | Fiche d'une station (disponibilité, jauge, capacité, position et lien vers la carte) | `/stations/{id}` |
-| S2 | Quatre routes d'API décodées dans des structs Go : Open-Meteo `forecast`, Vélib' `station_information` et `station_status`, API Géo `communes` | `meteo.go`, `velib.go`, `commune.go` |
+| S2 | Quatre routes d'API décodées dans des structs Go : Open-Meteo `forecast`, Vélib' `station_information` et `station_status`, API Géo `communes` | `meteo.go`, `velib.go`, `commun.go` |
 | S3 | Recherche dans **le nom** et **le code** de la station, sans tenir compte des majuscules | `catalogue.go` → `rechercher` |
 | S4 | Deux filtres numériques combinables : **distance maximale** du campus et **nombre minimum de vélos** ; le formulaire garde les valeurs | `filtre.go` → `filtrer` |
 | S5 | Deux tris (**distance**, **vélos disponibles**), 10/20/30 par page, liens précédent/suivant qui gardent recherche, filtres et tri | `catalogue.go` → `trier`, `paginer` |
