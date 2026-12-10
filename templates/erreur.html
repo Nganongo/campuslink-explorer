@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erreur {{.Code}} · CampusLink</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="entete">
+    <div class="conteneur entete__contenu">
+      <a class="logo" href="/">
+        <span class="logo__pastille" aria-hidden="true">CL</span>
+        <span>Campus<strong>Link</strong></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="conteneur">
+    <section class="intro">
+      <h1>Erreur {{.Code}}</h1>
+      <p class="intro__texte">{{.Message}}</p>
+      <a class="bouton" href="/">Retour à l'accueil</a>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur">
+      <p>CampusLink · mission FR05</p>
+    </div>
+  </footer>
+</body>
+</html>
