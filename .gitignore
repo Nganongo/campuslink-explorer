@@ -1,0 +1,5 @@
+# Programme compilé par Go
+*.exe
+
+# Fichiers secrets éventuels
+.env
