@@ -3,8 +3,7 @@
 > Mission FR05 · Ynov Nanterre B1 · Dév. Web & Conso. d'API
 > Site web en Go (bibliothèque standard uniquement), HTML et CSS, sans JavaScript.
 
-<!-- ⚠️ À FAIRE AVANT LE RENDU : supprimer les lignes marquées ⚠️ qui ne sont pas réalisées,
-     remplir la colonne « Obtenu » du scénario et la partie « Qui a fait quoi ». -->
+
 
 ## 1. L'univers et les fonctions
 
