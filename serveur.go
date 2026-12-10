@@ -9,6 +9,7 @@ import (
 
 type DonneePage struct {
 	Meteo   Meteo
+	MeteoOK bool
 	Station []Station
 	Erreur  string
 	Min     int
@@ -30,6 +31,7 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 		d.Erreur = "Meteo indisponible pour le moment"
 	} else {
 		d.Meteo = m
+		d.MeteoOK = true
 	}
 	minVelos, _ := strconv.Atoi(r.URL.Query().Get("min"))
 	rayon, err := strconv.Atoi(r.URL.Query().Get("rayon"))
