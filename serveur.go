@@ -15,6 +15,8 @@ type DonneePage struct {
 	Erreur  string
 	Min     int
 	Rayon   int
+	Barres       []Barre
+	HauteurGraph int
 }
 
 var (
@@ -82,6 +84,8 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 		stations := fusionner(info, etat)
 		d.Station = filtrer(stations, campusLat, campusLon, float64(rayon), minVelos)
 	}
+	d.Barres = construireBarres(d.Station)
+	d.HauteurGraph = len(d.Barres) * 40
 	fmt.Println("stations trouvees :", len(d.Station))
 	if err := pages.Execute(w, d); err != nil {
 		http.Error(w, "page indisponible", http.StatusInternalServerError)
