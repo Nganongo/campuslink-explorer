@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>À propos · CampusLink</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="entete">
+    <div class="conteneur entete__contenu">
+      <a class="logo" href="/">
+        <span class="logo__pastille" aria-hidden="true">CL</span>
+        <span>Campus<strong>Link</strong></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a class="nav__lien" href="/">Accueil</a>
+        <a class="nav__lien nav__lien--actif" href="/apropos">À propos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteneur">
+    <section class="intro">
+      <h1>À propos</h1>
+      <p class="intro__texte">
+        CampusLink Explorer est un site en Go qui affiche la météo et les stations Vélib' autour du campus de Nanterre.
+      </p>
+    </section>
+
+    <section class="carte">
+      <h2 class="carte__titre">L'équipe</h2>
+      <ul>
+        <li>Jordan Nom</li>
+        <li>Antonin Mingot</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2 class="carte__titre">Nos décisions techniques</h2>
+      <ol>
+       <li><strong>Une seule fonction pour appeler les API</strong> : la fonction lireJSON sert pour la météo et pour Vélib'. Elle a un délai maximum de 5 secondes et gère les erreurs (page introuvable, mauvais code, JSON invalide). Si une API est lente ou coupée, le site ne reste pas bloqué.</li>
+    <li><strong>Fusion des deux listes Vélib' avec une map</strong> : Vélib' donne les informations des stations d'un côté et leur état de l'autre. On range l'état dans une map indexée par l'identifiant de la station, puis on associe chaque station à son état. C'est plus simple et plus rapide que de comparer les deux listes station par station.</li>
+    <li><strong>Ne jamais afficher de fausses données</strong> : quand l'API météo est coupée, un champ MeteoOK indique au template de ne pas afficher une température à 0 °C. La page affiche « Météo indisponible » et le site continue de fonctionner. Les erreurs ont aussi leur propre page, avec un code HTTP correct (400 ou 404).</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur">
+      <p>CampusLink · mission FR05</p>
+    </div>
+  </footer>
+</body>
+</html>
