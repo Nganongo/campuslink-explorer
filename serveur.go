@@ -98,7 +98,6 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 	}
 	d.Barres = construireBarres(d.Station)
 	d.HauteurGraph = len(d.Barres) * 40
-	fmt.Println("stations trouvees :", len(d.Station))
 	if err := pages.Execute(w, d); err != nil {
 		http.Error(w, "page indisponible", http.StatusInternalServerError)
 	}
@@ -181,7 +180,8 @@ func demarrerServeur(port string) error {
 	// chargement du css
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /{$}", pageAccueil)
-	mux.HandleFunc("GET /stations", pageStations)
+	mux.HandleFunc("GET /stations", pageCatalogue)
+	mux.HandleFunc("GET /apropos", pageAPropos)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		pageErreur(w, http.StatusNotFound, "Page introuvable.")
 	})
