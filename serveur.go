@@ -47,6 +47,32 @@ type DonneeErreur struct {
 	Message string
 }
 
+var modeleStation = template.Must(template.ParseFiles("templates/station.html"))
+
+func pageStation(w http.ResponseWriter, r *http.Request) {
+	// l'id vient de l'adresse : /stations/{id}
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		pageErreur(w, http.StatusBadRequest, "Identifiant de station invalide.")
+		return
+	}
+	infos, etats, err := recupererStationsCache(urlVelib)
+	if err != nil {
+		pageErreur(w, http.StatusBadGateway, "Vélib' ne répond pas pour le moment.")
+		return
+	}
+	// on cherche la station qui a cet id
+	for _, s := range fusionner(infos, etats) {
+		if s.ID == id {
+			s.Distance = distance(campusLat, campusLon, s.Latitude, s.Longitude)
+			modeleStation.Execute(w, s)
+			return // trouvée : on s'arrête là
+		}
+	}
+	// la boucle est finie sans trouver → 404
+	pageErreur(w, http.StatusNotFound, "Station introuvable.")
+}
+
 func pageErreur(w http.ResponseWriter, code int, message string) {
 	var tampon bytes.Buffer
 	if err := pageErr.Execute(&tampon, DonneeErreur{Code: code, Message: message}); err != nil {
@@ -167,6 +193,7 @@ func demarrerServeur(port string) error {
 	// chargement du css
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /{$}", pageAccueil)
+	mux.HandleFunc("GET /stations/{id}", pageStation)
 	mux.HandleFunc("GET /stations", pageCatalogue)
 	mux.HandleFunc("GET /apropos", pageAPropos)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

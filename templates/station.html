@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusLink · {{.Nom}}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <header class="entete">
+    <div class="conteneur entete__contenu">
+      <a class="logo" href="/">
+        <span class="logo__pastille" aria-hidden="true">CL</span>
+        <span>Campus<strong>Link</strong></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a class="nav__lien" href="/">Accueil</a>
+        <a class="nav__lien nav__lien--actif" href="/stations">Stations</a>
+        <a class="nav__lien" href="/apropos">À propos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteneur">
+    <section class="intro">
+      <p class="intro__maj"><a href="/stations">← Retour au catalogue</a></p>
+      <h1>{{.Nom}}</h1>
+      <p class="intro__texte">Station n° {{.Code}} · à {{printf "%.0f" .Distance}} m du campus</p>
+    </section>
+
+    <section class="stations">
+      <ul class="liste">
+        <li class="station">
+          <div class="station__haut">
+            <h2 class="station__nom">Disponibilité en temps réel</h2>
+            {{if gt .Velos 3}}<span class="badge badge--ok">Disponible</span>
+            {{else if gt .Velos 0}}<span class="badge badge--peu">Peu de vélos</span>
+            {{else}}<span class="badge badge--vide">Vide</span>{{end}}
+          </div>
+
+          <dl class="station__chiffres">
+            <div><dt>Vélos</dt><dd>{{.Velos}}</dd></div>
+            <div><dt>dont électriques</dt><dd>{{.Electric}}</dd></div>
+            <div><dt>Places libres</dt><dd>{{.Places}}</dd></div>
+          </dl>
+
+          <div class="jauge" style="--remplissage: {{.Remplissage}}%" role="img" aria-label="{{.Velos}} vélos sur {{.Capacite}} emplacements">
+            <span class="jauge__barre"></span>
+          </div>
+          <p class="jauge__legende">{{.Velos}} vélos / {{.Capacite}} emplacements · rempli à {{.Remplissage}} %</p>
+        </li>
+
+        <li class="station">
+          <h2 class="station__nom">Informations</h2>
+          <dl class="station__chiffres">
+            <div><dt>Capacité</dt><dd>{{.Capacite}}</dd></div>
+            <div><dt>Latitude</dt><dd>{{printf "%.4f" .Latitude}}</dd></div>
+            <div><dt>Longitude</dt><dd>{{printf "%.4f" .Longitude}}</dd></div>
+          </dl>
+          <p class="jauge__legende">
+            <a href="https://www.openstreetmap.org/?mlat={{.Latitude}}&mlon={{.Longitude}}#map=18/{{.Latitude}}/{{.Longitude}}">Voir sur la carte OpenStreetMap</a>
+          </p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur">
+      <p>CampusLink Explorer · Données : Vélib' Métropole (open data GBFS) et Open-Meteo</p>
+    </div>
+  </footer>
+
+</body>
+</html>
