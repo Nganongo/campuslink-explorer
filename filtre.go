@@ -6,14 +6,15 @@ import (
 )
 
 type Station struct {
-	Nom       string
-	Latitude  float64
-	Longitude float64
-	Capacite  int
-	Velos     int
-	Electric  int
-	Places    int
-	Distance  float64
+	Nom         string
+	Latitude    float64
+	Longitude   float64
+	Capacite    int
+	Velos       int
+	Electric    int
+	Places      int
+	Distance    float64
+	Remplissage int
 }
 
 func fusionner(infos []InfoStation, etats []EtatStation) []Station {
@@ -27,13 +28,18 @@ func fusionner(infos []InfoStation, etats []EtatStation) []Station {
 		if !trouver {
 			continue
 		}
+		pourcent := 0
+		if info.Capacite > 0 {
+			pourcent = etat.Velos * 100 / info.Capacite
+		}
 		resultat = append(resultat, Station{
-			Nom:       info.Nom,
-			Latitude:  info.Latitude,
-			Longitude: info.Longitude,
-			Capacite:  info.Capacite,
-			Velos:     etat.Velos,
-			Places:    etat.Places,
+			Nom:         info.Nom,
+			Latitude:    info.Latitude,
+			Longitude:   info.Longitude,
+			Capacite:    info.Capacite,
+			Velos:       etat.Velos,
+			Places:      etat.Places,
+			Remplissage: pourcent,
 		})
 	}
 	return resultat

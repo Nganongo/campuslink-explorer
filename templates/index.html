@@ -150,7 +150,7 @@
 
           <!-- Visualisation : barre de remplissage (vélos / capacité)
                Go : calcule le pourcentage et mets-le dans style="--remplissage: 37%" -->
-          <div class="jauge" style="--remplissage: 37%" role="img" aria-label="7 vélos sur 19 emplacements">
+          <div class="jauge" style="--remplissage: {{.Remplissage}}%" role="img" aria-label="{{.Velos}} vélos sur {{.Capacite}} emplacements">
             <span class="jauge__barre"></span>
           </div>
           <p class="jauge__legende">{{.Velos}} vélos / {{.Capacite}} emplacements</p>
