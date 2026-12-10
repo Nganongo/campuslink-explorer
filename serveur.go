@@ -27,6 +27,13 @@ var (
 )
 var pages = template.Must(template.ParseFiles("templates/index.html"))
 var pageErr = template.Must(template.ParseFiles("templates/erreur.html"))
+var pageAP = template.Must(template.ParseFiles("templates/apropos.html"))
+
+func pageAPropos(w http.ResponseWriter, r *http.Request) {
+	if err := pageAP.Execute(w, nil); err != nil {
+		http.Error(w, "page indisponible", http.StatusInternalServerError)
+	}
+}
 
 type DonneeErreur struct {
 	Code    int
@@ -113,6 +120,7 @@ func demarrerServeur(port string) error {
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /{$}", pageAccueil)
 	mux.HandleFunc("GET /stations", pageStations)
+	mux.HandleFunc("GET /apropos", pageAPropos)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		pageErreur(w, http.StatusNotFound, "Page introuvable.")
 	})

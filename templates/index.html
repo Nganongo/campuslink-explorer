@@ -18,7 +18,7 @@
       </a>
       <nav class="nav" aria-label="Navigation principale">
         <a class="nav__lien nav__lien--actif" href="/">Accueil</a>
-        <a class="nav__lien" href="/meteo">Météo</a>
+        <a class="nav__lien" href="/apropos">À propos</a>
         <a class="nav__lien" href="/stations">Stations</a>
       </nav>
     </div>
@@ -165,20 +165,7 @@
         <!-- Go : fin de la boucle (end) -->
       </ul>
     </section>
-     {{if .Barres}}
-    <section class="carte" aria-labelledby="titre-graph">
-      <h2 id="titre-graph" class="carte__titre">Vélos disponibles par station</h2>
-      <svg width="420" height="{{.HauteurGraph}}" role="img" aria-label="Nombre de vélos par station">
-        {{range .Barres}}
-        <g transform="translate(0,{{.Y}})">
-          <text x="0" y="14" font-size="12" fill="currentColor">{{.Nom}}</text>
-          <rect x="0" y="20" width="{{.Largeur}}" height="14" rx="3" style="fill: var(--accent)"/>
-          <text x="{{.Largeur}}" y="32" dx="8" font-size="12" fill="currentColor">{{.Velos}}</text>
-        </g>
-        {{end}}
-      </svg>
-    </section>
-    {{end}}
+  
   </main>
 
   <!-- ===================== PIED DE PAGE ===================== -->
