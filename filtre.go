@@ -6,7 +6,9 @@ import (
 )
 
 type Station struct {
+	ID          int64
 	Nom         string
+	Code        string
 	Latitude    float64
 	Longitude   float64
 	Capacite    int
@@ -39,7 +41,9 @@ func fusionner(infos []InfoStation, etats []EtatStation) []Station {
 			veloElectric += t.Electric
 		}
 		resultat = append(resultat, Station{
+			ID:          info.ID,
 			Nom:         info.Nom,
+			Code:        info.Code,
 			Latitude:    info.Latitude,
 			Longitude:   info.Longitude,
 			Capacite:    info.Capacite,

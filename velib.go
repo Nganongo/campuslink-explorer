@@ -10,6 +10,7 @@ type InfoStation struct {
 	Latitude  float64 `json:"lat"`
 	Longitude float64 `json:"lon"`
 	Capacite  int     `json:"capacity"`
+	Code      string  `json:"stationCode"`
 }
 
 type ReponseInfo struct {
