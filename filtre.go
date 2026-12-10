@@ -28,9 +28,15 @@ func fusionner(infos []InfoStation, etats []EtatStation) []Station {
 		if !trouver {
 			continue
 		}
+		// remplissage de la jauge des station
 		pourcent := 0
 		if info.Capacite > 0 {
 			pourcent = etat.Velos * 100 / info.Capacite
+		}
+		// calcule les velo electrique
+		veloElectric := 0
+		for _, t := range etat.TypeDeVelos {
+			veloElectric += t.Electric
 		}
 		resultat = append(resultat, Station{
 			Nom:         info.Nom,
@@ -40,6 +46,7 @@ func fusionner(infos []InfoStation, etats []EtatStation) []Station {
 			Velos:       etat.Velos,
 			Places:      etat.Places,
 			Remplissage: pourcent,
+			Electric:    veloElectric,
 		})
 	}
 	return resultat
