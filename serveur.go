@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"html/template"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 
 type DonneePage struct {
 	Meteo   Meteo
+	MeteoOK bool
 	Station []Station
 	Erreur  string
 	Min     int
@@ -22,6 +24,23 @@ var (
 	urlMeteo  = "https://api.open-meteo.com"
 )
 var pages = template.Must(template.ParseFiles("templates/index.html"))
+var pageErr = template.Must(template.ParseFiles("templates/erreur.html"))
+
+type DonneeErreur struct {
+	Code    int
+	Message string
+}
+
+func pageErreur(w http.ResponseWriter, code int, message string) {
+	var tampon bytes.Buffer
+	if err := pageErr.Execute(&tampon, DonneeErreur{Code: code, Message: message}); err != nil {
+		http.Error(w, message, code)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(code)
+	w.Write(tampon.Bytes())
+}
 
 func pageAccueil(w http.ResponseWriter, r *http.Request) {
 	var d DonneePage
@@ -30,11 +49,27 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 		d.Erreur = "Meteo indisponible pour le moment"
 	} else {
 		d.Meteo = m
+		d.MeteoOK = true
 	}
-	minVelos, _ := strconv.Atoi(r.URL.Query().Get("min"))
-	rayon, err := strconv.Atoi(r.URL.Query().Get("rayon"))
-	if err != nil {
-		rayon = 1000
+	minVelos := 0
+	textMin := r.URL.Query().Get("min")
+	if textMin != "" {
+		n, err := strconv.Atoi(textMin)
+		if err != nil || n < 0 {
+			http.Error(w, "parametre min invalide", http.StatusBadRequest)
+			return
+		}
+		minVelos = n
+	}
+	rayon := 1000
+	textRayon := r.URL.Query().Get("rayon")
+	if textRayon != "" {
+		n, err := strconv.Atoi(textRayon)
+		if err != nil || n <= 0 {
+			http.Error(w, "parametre rayon invalide", http.StatusBadRequest)
+			return
+		}
+		rayon = n
 	}
 	d.Min = minVelos
 	d.Rayon = rayon
@@ -74,6 +109,9 @@ func demarrerServeur(port string) error {
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /{$}", pageAccueil)
 	mux.HandleFunc("GET /stations", pageStations)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		pageErreur(w, http.StatusNotFound, "Page introuvable.")
+	})
 	fmt.Println("Serveur sur http://" + port)
 	return http.ListenAndServe(port, mux)
 }

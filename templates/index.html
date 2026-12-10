@@ -33,7 +33,7 @@
         La météo actuelle et les stations Vélib' autour du campus de Nanterre, en temps réel.
       </p>
       <!-- Go : heure de la dernière mise à jour -->
-      <p class="intro__maj">Mis à jour à <time>{{.Meteo.Current.Time}}</time></p>
+      {{if .MeteoOK}}<p class="intro__maj">Mis à jour à <time>{{.Meteo.Current.Time}}</time></p>{{end}}
     </section>
 
     <!-- ===================== MESSAGE D'ERREUR ===================== -->
@@ -49,6 +49,7 @@
       <!-- ===================== CARTE MÉTÉO ===================== -->
       <section class="carte meteo" aria-labelledby="titre-meteo">
         <h2 id="titre-meteo" class="carte__titre">Météo du campus</h2>
+        {{if .MeteoOK}}
 
         <div class="meteo__principal">
           <!-- Go : température actuelle -->
@@ -71,6 +72,9 @@
 
         <!-- Go : un conseil selon la météo (par exemple vent > 30 km/h) -->
         <p class="meteo__conseil">Temps correct pour circuler à vélo.</p>
+        {{else}}
+        <p class="vide">Météo indisponible pour le moment.</p>
+        {{end}}
       </section>
 
       <!-- ===================== FILTRES ===================== -->
@@ -113,6 +117,8 @@
 
       <!-- Go : quand la liste est vide, afficher ce message à la place (le else du range) -->
       <!-- <p class="vide">Aucune station ne correspond à vos filtres.</p> -->
+
+      {{if not .Station}}<p class="vide">Aucune station à afficher.</p>{{end}}
 
       <ul class="liste">
         <!-- Go : début de la boucle, une <li> par station (range sur .Stations) -->
