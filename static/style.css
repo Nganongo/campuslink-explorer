@@ -382,3 +382,60 @@ a { color: inherit; }
   color: var(--accent);
   text-decoration: none;
 }
+
+/* ===== Animations (CSS seulement) ===== */
+
+/* 1. Les cartes apparaissent en glissant vers le haut, l'une après l'autre */
+@keyframes apparait {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.carte, .station { animation: apparait .45s ease-out both; }
+.liste .station:nth-child(2) { animation-delay: .08s; }
+.liste .station:nth-child(3) { animation-delay: .16s; }
+.liste .station:nth-child(4) { animation-delay: .24s; }
+.liste .station:nth-child(n+5) { animation-delay: .32s; }
+
+/* 2. Les jauges se remplissent de gauche à droite */
+@keyframes remplit {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.jauge__barre { transform-origin: left; animation: remplit .9s ease-out .3s both; }
+
+/* 3. Les barres du graphique SVG poussent */
+svg rect { transform-box: fill-box; transform-origin: left; animation: remplit .9s ease-out .4s both; }
+
+/* 4. Le badge « Vide » clignote doucement pour attirer l'œil */
+@keyframes pulse { 50% { opacity: .55; } }
+.badge--vide { animation: pulse 1.8s ease-in-out infinite; }
+
+/* Accessibilité : pas d'animation si l'utilisateur les a désactivées */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ===== En-tête et pied de page colorés ===== */
+:root {
+  --bandeau: #0f3d2e;        /* couleur de fond : change-la ici */
+  --bandeau-texte: #ffffff;
+  --bandeau-doux: #b9d8c9;
+  --touche: #f2b705;         /* jaune « Vélib' » pour le logo */
+}
+
+.entete, .pied {
+  background: var(--bandeau);
+  color: var(--bandeau-texte);
+  border-color: transparent;
+}
+.entete { box-shadow: 0 2px 10px rgba(0, 0, 0, .15); }
+
+.logo { color: var(--bandeau-texte); }
+.logo__pastille { background: var(--touche); color: var(--bandeau); }
+
+.nav__lien { color: var(--bandeau-doux); }
+.nav__lien:hover { background: rgba(255, 255, 255, .12); color: var(--bandeau-texte); }
+.nav__lien--actif { background: var(--bandeau-texte); color: var(--bandeau); }
+
+.pied { color: var(--bandeau-doux); margin-top: 32px; }
+.pied a { color: var(--bandeau-texte); }

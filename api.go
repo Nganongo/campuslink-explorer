@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	client         = &http.Client{Timeout: 5 * time.Second}
+	client         = &http.Client{Timeout: 20 * time.Second}
 	ErrIntrouvable = errors.New("ressource introuvable")
 )
 

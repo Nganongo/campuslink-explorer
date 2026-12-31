@@ -70,6 +70,10 @@
             <option value="30" {{if eq .ParPage 30}}selected{{end}}>30</option>
           </select>
         </label>
+        <label class="case">
+            <input type="checkbox" name="electrique" value="1" {{if .Electrique}}checked{{end}}>
+            <span>Seulement avec vélos électriques</span>
+        </label>
 
         <button class="bouton" type="submit">Appliquer</button>
       </form>
@@ -115,11 +119,11 @@
       <!-- PAGINATION : les liens recopient TOUS les paramètres (recherche, filtres, tri) -->
       <nav class="pagination" aria-label="Pages">
         {{if .PagePrec}}
-        <a class="bouton bouton--clair" href="/stations?q={{.Q}}&rayon={{.Rayon}}&min={{.Min}}&tri={{.Tri}}&parpage={{.ParPage}}&page={{.PagePrec}}">← Précédent</a>
+        <a class="bouton bouton--clair" href="/stations?q={{.Q}}&rayon={{.Rayon}}&min={{.Min}}&tri={{.Tri}}&parpage={{.ParPage}}&electrique={{if .Electrique}}1{{end}}&page={{.PagePrec}}">← Précédent</a>
         {{end}}
         <span class="pagination__info">Page {{.Page}}</span>
         {{if .PageSuiv}}
-        <a class="bouton bouton--clair" href="/stations?q={{.Q}}&rayon={{.Rayon}}&min={{.Min}}&tri={{.Tri}}&parpage={{.ParPage}}&page={{.PageSuiv}}">Suivant →</a>
+        <a class="bouton bouton--clair" href="/stations?q={{.Q}}&rayon={{.Rayon}}&min={{.Min}}&tri={{.Tri}}&parpage={{.ParPage}}&electrique={{if .Electrique}}1{{end}}&page={{.PageSuiv}}">Suivant →</a>
         {{end}}
       </nav>
     </section>

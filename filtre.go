@@ -84,3 +84,17 @@ func filtrer(stations []Station, lat, lon, rayon float64, minVelos int) []Statio
 	})
 	return procheStation
 }
+
+func filtrerElectrique(Stations []Station, actif bool) []Station {
+
+	if !actif {
+		return Stations
+	}
+	var resultat []Station
+	for _, s := range Stations {
+		if s.Electric > 0 {
+			resultat = append(resultat, s)
+		}
+	}
+	return resultat
+}

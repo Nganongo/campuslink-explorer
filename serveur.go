@@ -138,9 +138,11 @@ func pageAccueil(w http.ResponseWriter, r *http.Request) {
 func pageCatalogue(w http.ResponseWriter, r *http.Request) {
 	// 1. lire les paramètres de l'URL
 	d := DonneeCatalogue{
-		Q:   r.URL.Query().Get("q"),
-		Tri: r.URL.Query().Get("tri"),
+		Q:          r.URL.Query().Get("q"),
+		Tri:        r.URL.Query().Get("tri"),
+		Electrique: r.URL.Query().Get("electrique") == "1",
 	}
+
 	var err1, err2, err3, err4 error
 	d.Rayon, err1 = lireEntier(r, "rayon", 5000)
 	d.Min, err2 = lireEntier(r, "min", 0)   // ← 0 vélo minimum : on ne cache rien
@@ -167,6 +169,7 @@ func pageCatalogue(w http.ResponseWriter, r *http.Request) {
 
 	// 4. filtrer → rechercher → trier → découper en pages
 	stations := filtrer(fusionner(infos, etats), campusLat, campusLon, float64(d.Rayon), d.Min)
+	stations = filtrerElectrique(stations, d.Electrique)
 	stations = rechercher(stations, d.Q)
 	trier(stations, d.Tri)
 	d.Total = len(stations)
